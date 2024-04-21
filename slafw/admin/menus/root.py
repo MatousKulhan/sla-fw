@@ -1,7 +1,7 @@
 # This file is part of the SLA firmware
 # Copyright (C) 2020-2022 Prusa Development a.s. - www.prusa3d.com
 # SPDX-License-Identifier: GPL-3.0-or-later
-
+from slafw.admin.menus.firmware.errors_test import ErrorsTestMenu
 from slafw.libPrinter import Printer
 from slafw.admin.control import AdminControl
 from slafw.admin.items import AdminAction
@@ -21,5 +21,7 @@ class RootMenu(AdminMenu):
                 AdminAction("Settings", lambda: self.enter(SettingsRoot(self._control, printer)), "settings_color"),
                 AdminAction("Hardware", lambda: self.enter(HardwareRoot(self._control, printer)), "usb_color"),
                 AdminAction("Firmware", lambda: self.enter(FirmwareRoot(self._control, printer)), "firmware-icon"),
+                AdminAction("Errors test", lambda: self.enter(ErrorsTestMenu(self._control, printer)),
+                            "error_small_white"),
             ),
         )

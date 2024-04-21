@@ -46,6 +46,8 @@ class ExceptionTestMenu(AdminMenu):
         return items
 
     def do_error(self, cls):
+        self.logger.warning(cls)
+        instance = get_instance(cls)
         self._printer.exception_occurred.emit(get_instance(cls))
 
 
