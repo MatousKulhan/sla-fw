@@ -221,6 +221,8 @@ class Standard0:
 
     def _info_populate(self):
         network = SystemBus().get("org.freedesktop.NetworkManager")
+        mac_eth0 = ""  # default value
+        mac_wlan0 = ""
         for device_path in network.Devices:
             dev = SystemBus().get("org.freedesktop.NetworkManager", device_path)
             if dev.Interface == "eth0":
