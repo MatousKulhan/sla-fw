@@ -14,7 +14,7 @@ import threading
 from datetime import datetime
 from pathlib import Path
 from time import monotonic
-from typing import Optional, Set, Any
+from typing import Optional, Set, Any, Dict
 
 from PySignal import Signal
 from pydbus import SystemBus
@@ -290,6 +290,10 @@ class Printer:
                 object="/cz/prusa3d/sl1/filemanager0", signal="MediaEjected", signal_fired=self._media_ejected
             )
         )
+        self._dbus_subscriptions.append(
+            self._system_bus.get("cz.prusa3d.sl1.filemanager0").PropertiesChanged.connect(self._filemanager_properties_changed
+            )
+        )
 
     def _load_slicer_profiles(self):
         self.logger.info("Loading slicer profiles")
@@ -472,6 +476,20 @@ class Printer:
         except Exception:
             self.logger.exception("Error handling media ejected event")
             raise
+
+    def _filemanager_properties_changed(self, interface: str, changed: Dict, invalidated: Dict):
+        if invalidated:
+            self.logger.warning("%s invalidated properties: %s", interface, invalidated)
+        if "media_mounted" in changed and changed["media_mounted"] is False:
+            # If the currently printed project(exposure) is on the unmounted media, cancel it.
+            try:
+                self.logger.info("Media mounted: %s", changed["media_mounted"])
+                expo = self.action_manager.exposure
+                if expo and expo.project and not Path(expo.project.data.path).exists():
+                    expo.try_cancel()
+            except Exception:
+                self.logger.exception("Error handling media unmounted event")
+                raise
 
     def add_oneclick_inhibitor(self, name: str):
         if name in self._oneclick_inhibitors:
