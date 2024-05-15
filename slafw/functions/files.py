@@ -9,7 +9,6 @@ from __future__ import annotations
 import os
 import re
 import shutil
-import subprocess
 import tempfile
 from datetime import datetime
 from pathlib import Path
@@ -93,14 +92,6 @@ def ch_mode_owner(src):
             ch_mode_owner(os.path.join(src, name))
     else:
         os.chmod(src, defines.internalProjectMode)
-
-
-def usb_remount(path: str):
-    if test_runtime.testing:
-        print("Skipping usb remount due to testing")
-        return
-
-    subprocess.check_call(["usbremount", path])
 
 
 def get_export_file_name(hw: BaseHardware) -> str:

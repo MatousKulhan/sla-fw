@@ -22,7 +22,7 @@ from PySignal import Signal
 from aiohttp.client_exceptions import ClientConnectorError
 
 from slafw.errors.errors import NotConnected, ConnectionFailed, NotEnoughInternalSpace, NoExternalStorage
-from slafw.functions.files import get_save_path, usb_remount
+from slafw.functions.files import get_save_path
 from slafw.hardware.hardware import BaseHardware
 from slafw.states.data_export import ExportState, StoreType
 
@@ -208,8 +208,6 @@ class UsbExport(DataExport):
         await self._copy_with_progress(src, save_path / src.name)
 
     async def _copy_with_progress(self, src: Path, dst: Path):
-        usb_remount(str(dst))
-
         with src.open("rb") as src_file, dst.open("wb") as dst_file:
             block_size = 4096
             total_size = src.stat().st_size

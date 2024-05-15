@@ -27,7 +27,7 @@ from slafw.hardware.axis import Axis
 from slafw.hardware.tower import MovingProfilesTower
 from slafw.hardware.tilt import MovingProfilesTilt
 from slafw.hardware.power_led_action import WarningAction
-from slafw.functions.files import get_save_path, usb_remount, get_export_file_name
+from slafw.functions.files import get_save_path, get_export_file_name
 from slafw.errors.errors import NoExternalStorage, TiltHomeFailed
 from slafw.configs.value import ProfileIndex, BoolValue, TextValue
 from slafw.configs.unit import Nm, Ms
@@ -72,7 +72,6 @@ class Profiles(SafeAdminMenu):
             raise NoExternalStorage()
         model_name = self._printer.hw.printer_model.name    # type: ignore[attr-defined]
         fn = f"{self._pset.name.replace(' ', '_')}-{model_name}.{get_export_file_name(self._printer.hw)}.json"
-        usb_remount(str(save_path / fn))
         self._pset.write_factory(save_path / fn, nondefault=True)
         self._control.enter(Info(self._control, headline=f"{self._pset.name.capitalize()} saved to:", text=fn))
 
