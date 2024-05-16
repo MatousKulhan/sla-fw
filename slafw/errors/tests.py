@@ -3,14 +3,15 @@
 # Copyright (C) 2018-2020 Prusa Research s.r.o. - www.prusa3d.com
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-import inspect
 from re import findall
-from typing import Collection, Tuple
+from typing import Collection, Tuple, Any
+from dataclasses import make_dataclass
 
 from prusaerrors.sl1.codes import Sl1Codes
 
-from slafw.errors import errors, warnings
-from slafw.errors.errors import with_code
+
+from slafw.errors import warnings
+from slafw.errors.errors import with_code, PrinterException
 from slafw.motion_controller.trace import Trace
 from slafw.states.printer import PrinterState
 
@@ -19,13 +20,11 @@ FAKE_ARGS = {
     "total_bytes": 0,
     "completed_bytes": 0,
     "failed_fans": [1],
-    "failed_fans": [1],
     "failed_fan_names": "UV Fan",
     "volume": 12.3,
     "volume_ml": 12.3,
     "failed_sensors": [2],
     "failed_sensor_names": ["UV LED temperature"],
-    "message": "Error occurred",
     "trace": Trace(10),
     "current_state": PrinterState.PRINTING,
     "allowed_states": [PrinterState.PRINTING],
@@ -45,6 +44,10 @@ FAKE_ARGS = {
     "uv_temp_deg_c": 42.42,
     "position": 12345,
     "position_mm": 48.128,
+    "position_nm": 48128,
+    "avg": 10,
+    "a64": 1,
+    "mc": 1,
     "tilt_position": 5000,
     "tower_position_nm": 100000000,
     "sn": "123456789",
@@ -75,52 +78,51 @@ FAKE_ARGS = {
     "lower_bound_rpm": 1200,
     "upper_bound_rpm": 1800,
     "error": 1,
+    "temperature: float": 0,
 }
 
 IGNORED_ARGS = {"self", "args", "kwargs"}
 
 
-def get_classes(get_errors: bool = False, get_warnings: bool = False) -> Collection[Tuple[str, Exception]]:
-    classes = []
-
-
-    # Get all the error codes from Sl1Codes
+def get_classes() -> Collection[Tuple[str, Exception]]:
     error_codes = Sl1Codes.get_codes()
 
-    # For each error code, create a new exception class
-    for error_code in error_codes:
-        # Create a new exception class that inherits from Exception
-        code_id = error_code
+    for code_id in error_codes:
         class_name = f"{code_id.title().replace('_', '')}"
-        new_class = with_code(getattr(Sl1Codes, code_id))(type(class_name, (Exception,), {}))
+        new_class = with_code(getattr(Sl1Codes, code_id)) (type(class_name, (PrinterException,), {}))
 
+        if not isinstance(new_class, type):
+            continue
+
+        if not issubclass(new_class, Exception):
+            continue
 
         yield class_name, new_class
 
-    """
-    if get_errors:
-        classes.extend(inspect.getmembers(errors))
-    if get_warnings:
-        classes.extend(inspect.getmembers(warnings))
-
-    for name, cls in classes:
-        if not isinstance(cls, type):
-            continue
-
-        if not issubclass(cls, Exception):
-            continue
-
-        yield name, cls
-    """
 
 def get_instance(cls):
-    parameters = findall(r'%\((.*?)\)', cls.MESSAGE)
-    args = [FAKE_ARGS[str(param)] for param in parameters]
-    return cls(*args)
+    params = findall(r'%\((.*?)\)', cls.MESSAGE)
+    args = [FAKE_ARGS[str(param)] for param in params]
+
+    print(args)
+    print(params)
+    temp = cls(*args)
+
+    if params and args:
+        fields = [(param, Any) for param in params]
+        idk = make_dataclass(cls.__name__, fields, bases=(cls,))
+        #dataclass(cls)
+
+        return idk(*args)
+
+        #for param, arg in zip(parameters, args):
+        #    setattr(temp, param, arg)
+
+    return temp
 
 
 def get_instance_by_code(code: str):
-    for _, cls in get_classes(get_errors=True, get_warnings=True):
+    for _, cls in get_classes():
         if getattr(cls, "CODE", None).code == code:
             return get_instance(cls)
     raise ValueError(f"Unknown exception code to inject {code}")

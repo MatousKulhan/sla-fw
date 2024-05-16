@@ -46,16 +46,15 @@ class ExceptionTestMenu(AdminMenu):
         return items
 
     def do_error(self, cls):
-        self.logger.warning(cls)
-        instance = get_instance(cls)
-        self._printer.exception_occurred.emit(get_instance(cls))
+        temp = get_instance(cls)
+        self._printer.exception_occurred.emit(temp)
 
 
 class WarningsTestMenu(ExceptionTestMenu):
 
     @staticmethod
     def _get_classes_list():
-        return get_classes(get_warnings=True)
+        return get_classes()
 
     @staticmethod
     def _get_icon():
@@ -65,7 +64,7 @@ class ErrorsTestMenu(ExceptionTestMenu):
 
     @staticmethod
     def _get_classes_list():
-        return get_classes(get_errors=True)
+        return get_classes()
 
     @staticmethod
     def _get_icon():

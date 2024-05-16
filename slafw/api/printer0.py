@@ -131,9 +131,7 @@ class Printer0:
         self.PropertiesChanged(self.__INTERFACE__, {"state": self.state}, [])
 
     def _on_exception(self, exception: Exception):
-        tt = PrinterException.as_dict(exception)
-        bb = wrap_dict_data(tt)
-        self.exception(bb)
+        self.exception(wrap_dict_data(PrinterException.as_dict(exception)))
 
     def _on_fatal_error(self, exception: Exception):
         self.PropertiesChanged(

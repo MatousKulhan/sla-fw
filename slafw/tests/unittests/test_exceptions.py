@@ -28,7 +28,7 @@ class TestExceptions(unittest.TestCase):
     """
 
     def test_instantiation(self):
-        for name, cls in get_classes(get_errors=True, get_warnings=True):
+        for name, cls in get_classes():
             print(f"Testing dbus wrapping for class: {name}")
             wrapped_exception = PrinterException.as_dict(get_instance(cls))
             wrapped_dict = wrap_dict_data(wrapped_exception)
@@ -39,23 +39,23 @@ class TestExceptions(unittest.TestCase):
 
     @staticmethod
     def test_string_substitution():
-        for name, cls in get_classes(get_errors=True, get_warnings=True):
+        for name, cls in get_classes():
             print(f"\nTesting string substitution for class: {name}.")
 
+            # get classes nevraci objekt, my potrebujeme get_instance jeste provolat
+            instance = get_instance(cls)
             message = cls.CODE.message
             print(f'Source text:\n"{message}"')
 
             arguments = {}
-            if is_dataclass(cls):
-                for field in fields(cls):
-                    type_name: str = getattr(field.type, "__name__", str(field.type))
-                    type_name = type_name.replace("typing.", "")
-                    field_type = f"{field.name}: {type_name}"
+            print(f"is dataclass {is_dataclass(instance)}")
+            if is_dataclass(instance):
+                for field in fields(instance):
                     if field.name.endswith("__map_HardwareDeviceId"):
                         # Sensor name is special. UI looks it up in an enum dictionary and translates name.
-                        arguments[field.name] = HardwareDeviceId(FAKE_ARGS[field_type]).name
+                        arguments[field.name] = HardwareDeviceId(FAKE_ARGS[field.name]).name
                     else:
-                        arguments[field.name] = FAKE_ARGS[field_type]
+                        arguments[field.name] = FAKE_ARGS[field.name]
 
             print(f"Arguments:{arguments}")
 

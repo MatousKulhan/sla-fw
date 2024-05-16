@@ -76,10 +76,8 @@ class TestIntegrationExposure0(SlaFwIntegrationTestCaseBase):
 
             self.assertTrue(self.exposure0.exposure_warning)
             warning = self.exposure0.exposure_warning
-            print(warning)
             self.assertEqual(warning["code"], Sl1Codes.AMBIENT_TOO_HOT_WARNING.code)
             self.assertAlmostEqual(warning["ambient_temperature"], 42.0)
-            print(self.exposure0.state)
             self.exposure0.reject_print_warning()
             self._wait_for_state(Exposure0State.CANCELED, 30)
 

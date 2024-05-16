@@ -68,11 +68,13 @@ class PrinterException(Exception):
         if not exception:
             return {"code": Sl1Codes.NONE.code}
 
-        ret = {"code": exception.CODE.code, "name": type(exception).__name__, "text": Exception.__str__(exception)}
-        if is_dataclass(exception):
-            ret.update(asdict(exception))
-        return ret
+        if isinstance(exception, PrinterException):
+            ret = {"code": exception.CODE.code, "name": type(exception).__name__, "text": Exception.__str__(exception)}
+            if is_dataclass(exception):
+                ret.update(asdict(exception))
+            return ret
 
+        return {"code": Sl1Codes.UNKNOWN.code, "name": type(exception).__name__, "text": Exception.__str__(exception)}
 
 
 @with_code(Sl1Codes.CONFIG_EXCEPTION)
