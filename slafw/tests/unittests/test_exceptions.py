@@ -42,7 +42,6 @@ class TestExceptions(unittest.TestCase):
         for name, cls in get_classes():
             print(f"\nTesting string substitution for class: {name}.")
 
-            # get classes nevraci objekt, my potrebujeme get_instance jeste provolat
             instance = get_instance(cls)
             message = cls.CODE.message
             print(f'Source text:\n"{message}"')
