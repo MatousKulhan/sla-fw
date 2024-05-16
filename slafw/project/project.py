@@ -268,6 +268,7 @@ class Project:
             self.total_height_nm += height
         total_layers = len(self.layers)
         self.logger.info("found %d layer(s)", total_layers)
+        # TODO: only project with no layers will raise an exception
         if not total_layers:
             self.logger.error("Not enough layers")
             raise ProjectErrorNotEnoughLayers

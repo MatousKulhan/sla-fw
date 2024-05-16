@@ -46,7 +46,8 @@ class ActionManager:
         exposure = Exposure(self._get_job_id(), exposure_pickler.package)
         try:
             exposure.read_project(project_path)
-        except Exception:
+        except Exception as e:
+            self._on_exposure_data_changed("fatal_error", e)
             exposure.cancel()
             raise
 

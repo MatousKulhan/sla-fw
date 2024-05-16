@@ -528,7 +528,12 @@ class Exposure0:
         self.exposure.cancel()
 
     @auto_dbus
-    @state_checked([Exposure0State.FINISHED, Exposure0State.CANCELED, ExposureState.FAILURE])
+    @state_checked([
+        Exposure0State.FINISHED,
+        Exposure0State.CANCELED,
+        Exposure0State.FAILURE,
+        Exposure0State.DONE
+    ])
     def stats_seen(self) -> None:
         """
         Mark completed exposure as seen by user. This is supposed to be called after user has dismissed after

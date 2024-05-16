@@ -722,16 +722,16 @@ class Exposure:
             self.logger.info("Exiting exposure thread on state: %s", self.state)
 
         except CancelledError:
-            self.logger.exception("Exposure thread canceled.")
             self.state = ExposureState.CANCELED
+            self.logger.exception("Exposure thread canceled.")
         except WarningEscalation as e:
+            self.state = ExposureState.CANCELED
             self.logger.exception("Exposure thread canceled due to WarningEscalation.")
             self.data.fatal_error = e
-            self.state = ExposureState.CANCELED
         except Exception as e:
+            self.state = ExposureState.FAILURE
             self.logger.exception("Exposure thread failed.")
             self.data.fatal_error = e
-            self.state = ExposureState.FAILURE
         finally:
             try:
                 # Rise the tower if you can -> current exception is not related to tower or tilt function

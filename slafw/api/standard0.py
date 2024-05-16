@@ -26,11 +26,11 @@ from pydbus.generic import signal
 
 from slafw import defines
 from slafw.functions.system import get_hostname
-from slafw.states.printer import PrinterState, Printer0State
+from slafw.states.printer import Printer0State
 from slafw.states.exposure import ExposureState
 from slafw.api.exposure0 import Exposure0, Exposure0State
 from slafw.errors.warnings import ResinLow, PrinterWarning
-from slafw.errors.errors import NotAvailableInState, PrinterException
+from slafw.errors.errors import NotAvailableInState, PrinterException, ProjectErrorNotFound
 from slafw.api.decorators import (
     auto_dbus,
     dbus_api,
@@ -84,6 +84,8 @@ class Standard0State(Enum):
     BUSY = 5
     FEED_ME = 6
     ERROR = 9
+    STOPPED = 10
+    FINISHED = 11
 
 
 @dbus_api
@@ -144,12 +146,16 @@ class Standard0:
         self._logger.debug("on_exposure_values_changed: %s set to %s", key, value)
         if key == "warning":
             self.LastErrorOrWarn(wrap_dict_data(PrinterWarning.as_dict(value)))
-        if key =='resin_warn':
+        if key == "resin_warn":
             if value:
                 warn = ResinLow()
                 self.LastErrorOrWarn(wrap_dict_data(PrinterWarning.as_dict(warn)))
             else:
                 self.LastErrorOrWarn(wrap_dict_data(PrinterWarning.as_dict(None)))
+        if key == "fatal_error":
+            self.LastErrorOrWarn(wrap_dict_data(PrinterException.as_dict(value)))
+        if key == "state":
+            self._on_state_update()
 
     def _on_exception_changed(self, exception: Exception):
         self.LastErrorOrWarn(wrap_dict_data(PrinterException.as_dict(exception)))
@@ -167,23 +173,23 @@ class Standard0:
         """
         Return current exposure if exist
         """
-        if self._printer.state == PrinterState.PRINTING:
+        if self._printer.action_manager.exposure:
             return self._printer.action_manager.exposure
 
-        raise NotAvailableInState(self._printer_state, [Printer0State.PRINTING])
+        raise ProjectErrorNotFound()
 
     @property
     def _state(self) -> Standard0State:
-        state = self._printer_state
-        exposure = self._printer.action_manager.exposure
-        substate = None
-        if exposure:
-            substate = Exposure0State.from_exposure(exposure.state)
-
         result = Standard0State.BUSY
+        state = self._printer_state
         if state == Printer0State.IDLE:
             result = Standard0State.READY
-        elif state == Printer0State.PRINTING:
+        elif state in (Printer0State.EXCEPTION, Printer0State.OVERHEATED):
+            result = Standard0State.ERROR
+
+        exposure = self._printer.action_manager.exposure
+        if exposure:
+            substate = Exposure0State.from_exposure(exposure.state)
             if substate == Exposure0State.POUR_IN_RESIN:
                 result = Standard0State.POUR_IN_RESIN
             elif substate == Exposure0State.PRINTING:
@@ -192,12 +198,16 @@ class Standard0:
                 result = Standard0State.FEED_ME
             elif substate == Exposure0State.CONFIRM:
                 result = Standard0State.SELECTED
-            elif substate == Exposure0State.STUCK:
+            elif substate in (Exposure0State.STUCK, Exposure0State.FAILURE):
                 result = Standard0State.ERROR
+            elif substate == Exposure0State.CANCELED:
+                result = Standard0State.STOPPED
+            elif substate == Exposure0State.FINISHED:
+                result = Standard0State.FINISHED
+            elif substate == Exposure0State.DONE:
+                result = Standard0State.READY
             else:
                 result = Standard0State.BUSY
-        elif state == Printer0State.EXCEPTION:
-            result = Standard0State.ERROR
 
         return result
 

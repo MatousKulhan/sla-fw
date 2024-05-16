@@ -86,7 +86,7 @@ class TestIntegrationStandard0(SlaFwIntegrationTestCaseBase):
         self.assertEqual(self.standard0.job["remaining_material"], defines.resinMaxVolume)
         self.standard0.cmd_cancel()
         self._wait_for_state(Standard0State.BUSY, 60)  # waiting for layer to finish and homing
-        self._wait_for_state(Standard0State.READY, 30)
+        self._wait_for_state(Standard0State.STOPPED, 30)
 
     def test_resin_not_refilled(self):
         self.standard0.cmd_confirm()
@@ -104,7 +104,7 @@ class TestIntegrationStandard0(SlaFwIntegrationTestCaseBase):
         self._wait_for_state(Standard0State.PRINTING, 30)
         self.assertEqual(self.standard0.job["remaining_material"], resin_volume)
         # wait for end
-        self._wait_for_state(Standard0State.READY, 60)
+        self._wait_for_state(Standard0State.FINISHED, 60)
 
     def _wait_for_state(self, state: Standard0State, timeout_s: int):
         printer_state = None
