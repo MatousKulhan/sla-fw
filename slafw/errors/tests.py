@@ -104,21 +104,13 @@ def get_instance(cls):
     params = findall(r'%\((.*?)\)', cls.MESSAGE)
     args = [FAKE_ARGS[str(param)] for param in params]
 
-    print(args)
-    print(params)
-    temp = cls(*args)
+    if not params or not args:
+        return cls(*args)
 
-    if params and args:
-        fields = [(param, Any) for param in params]
-        idk = make_dataclass(cls.__name__, fields, bases=(cls,))
-        #dataclass(cls)
+    fields = [(param, Any) for param in params]
+    temp = make_dataclass(cls.__name__, fields, bases=(cls,))
 
-        return idk(*args)
-
-        #for param, arg in zip(parameters, args):
-        #    setattr(temp, param, arg)
-
-    return temp
+    return temp(*args)
 
 
 def get_instance_by_code(code: str):

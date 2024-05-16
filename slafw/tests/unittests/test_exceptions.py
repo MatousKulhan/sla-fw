@@ -48,7 +48,6 @@ class TestExceptions(unittest.TestCase):
             print(f'Source text:\n"{message}"')
 
             arguments = {}
-            print(f"is dataclass {is_dataclass(instance)}")
             if is_dataclass(instance):
                 for field in fields(instance):
                     if field.name.endswith("__map_HardwareDeviceId"):
