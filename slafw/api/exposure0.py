@@ -623,7 +623,7 @@ class Exposure0:
         return self.exposure.project.exposure_time_first_ms
 
     @auto_dbus
-    @range_checked(defines.exposure_time_first_min_ms, defines.exposure_time_first_max_ms)
+    @range_checked(defines.exposure_time_min_ms, defines.exposure_time_first_max_ms)
     @exposure_time_first_ms.setter
     def exposure_time_first_ms(self, value: int) -> None:
         self.exposure.project.exposure_time_first_ms = value
@@ -633,7 +633,7 @@ class Exposure0:
         return self.exposure.project.calibrate_time_ms
 
     @auto_dbus
-    @range_checked(defines.exposure_time_calibrate_min_ms, defines.exposure_time_calibrate_max_ms)
+    @range_checked(defines.exposure_time_min_ms, defines.exposure_time_calibrate_max_ms)
     @exposure_time_calibrate_ms.setter
     def exposure_time_calibrate_ms(self, value: int) -> None:
         self.exposure.project.calibrate_time_ms = value

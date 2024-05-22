@@ -121,11 +121,9 @@ uvLedMeterMaxWait_s = 10
 logsBase = "/var/log/journal"
 printer_summary = Path(ramdiskPath) / "printer_summary"
 
-exposure_time_min_ms = 1000
+exposure_time_min_ms = 100
 exposure_time_max_ms = 60000
-exposure_time_first_min_ms = 10000
 exposure_time_first_max_ms = 120000
-exposure_time_calibrate_min_ms = 100
 exposure_time_calibrate_max_ms = 5000
 first_extra_slow_layers = 3
 

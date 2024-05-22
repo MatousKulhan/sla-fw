@@ -36,8 +36,18 @@ class ProjectConfigBase(ABC):
 
     job_dir = TextValue("no project", key="jobDir", doc="Name of the directory containing layer images.")
 
-    expTime = FloatValue(8.0, doc="Exposure time. [s]")
-    expTimeFirst = FloatValue(35.0, doc="First layer exposure time. [s]")
+    expTime = FloatValue(
+        8.0,
+        minimum=0.1,
+        maximum=60.0,
+        doc="Exposure time. [s]"
+    )
+    expTimeFirst = FloatValue(
+        35.0,
+        minimum=0.1,
+        maximum=120.0,
+        doc="First layer exposure time. [s]"
+    )
     # TODO - use profile names!
     expUserProfile = IntValue(
         0,
@@ -79,7 +89,10 @@ class ProjectConfigBase(ABC):
 
     calibrateRegions = IntValue(0, doc="Number of calibration regions (2, 4, 6, 8, 9, 10), 0 = off")
     calibrateTime = FloatValue(
-        1.0, doc="Time added to exposure per calibration region. [seconds]"
+        1.0,
+        minimum=0.1,
+        maximum=5.0,
+        doc="Time added to exposure per calibration region. [seconds]"
     )
     calibrateTimeExact = FloatListValue(
         [], doc="Force calibration times with these values, for all layers!"

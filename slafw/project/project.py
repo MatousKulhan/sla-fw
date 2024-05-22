@@ -372,7 +372,7 @@ class Project:
     def exposure_time_first_ms(self) -> int:
         return self.data.exposure_time_first_ms
 
-    @range_checked(defines.exposure_time_first_min_ms, defines.exposure_time_first_max_ms)
+    @range_checked(defines.exposure_time_min_ms, defines.exposure_time_first_max_ms)
     @exposure_time_first_ms.setter
     def exposure_time_first_ms(self, value: int) -> None:
         if self.data.exposure_time_first_ms != value:
@@ -383,7 +383,7 @@ class Project:
     def calibrate_time_ms(self) -> int:
         return self.data.calibrate_time_ms
 
-    @range_checked(defines.exposure_time_calibrate_min_ms, defines.exposure_time_calibrate_max_ms)
+    @range_checked(defines.exposure_time_min_ms, defines.exposure_time_calibrate_max_ms)
     @calibrate_time_ms.setter
     def calibrate_time_ms(self, value: int) -> None:
         if self.data.calibrate_time_ms != value:
