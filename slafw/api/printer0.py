@@ -417,17 +417,23 @@ class Printer0:
 
     @staticmethod
     def _format_fan(fan: Fan):
-        return {"rpm": fan.rpm, "error": 1 if fan.error else 0}
+        return {"rpm": fan.rpm if fan.rpm is not None else 0, "error": 1 if fan.error else 0}
 
     @auto_dbus
     @property
     def uv_led_temp(self) -> float:
-        return self.printer.hw.uv_led_temp.value
+        try:  # gimme a value, not an exception!
+            return self.printer.hw.uv_led_temp.value
+        except:  # pylint: disable=bare-except
+            return 0.0
 
     @auto_dbus
     @property
     def ambient_temp(self) -> float:
-        return self.printer.hw.ambient_temp.value
+        try:  # gimme a value, not an exception!
+            return self.printer.hw.ambient_temp.value
+        except:  # pylint: disable=bare-except
+            return 0.0
 
     @auto_dbus
     @property

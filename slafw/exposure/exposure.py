@@ -738,11 +738,13 @@ class Exposure:
                 if self.data.fatal_error not in (None, TiltFailed, TowerFailed, TiltHomeFailed, TowerMoveFailed):
                     self._final_go_up()
             except Exception as e:
+                self.logger.exception("Exposure thread final go up failed.")
                 if self.data.fatal_error is None:
                     self.data.fatal_error = e
         if self.project:
             self.project.data_close()
         self._print_end_hw_off()
+        self.logger.info("Exposure thread finished")
 
     def raise_preprint_warning(self, warning: Warning):
         self.logger.warning("Warning being raised in pre-print: %s", type(warning))
