@@ -50,7 +50,7 @@
 		"acceleration": 200,
 		"deceleration": 200,
 		"current": 34,
-		"stallguard_threshold": 20,
+		"stallguard_threshold": 40,
 		"coolstep_threshold": 500
 	},
 	"layer2": {
@@ -59,7 +59,7 @@
 		"acceleration": 200,
 		"deceleration": 200,
 		"current": 34,
-		"stallguard_threshold": 12,
+		"stallguard_threshold": 40,
 		"coolstep_threshold": 500
 	},
 	"layer3": {
@@ -68,7 +68,7 @@
 		"acceleration": 200,
 		"deceleration": 200,
 		"current": 34,
-		"stallguard_threshold": 20,
+		"stallguard_threshold": 40,
 		"coolstep_threshold": 500
 	},
 	"layer4": {
@@ -77,7 +77,7 @@
 		"acceleration": 200,
 		"deceleration": 200,
 		"current": 34,
-		"stallguard_threshold": 20,
+		"stallguard_threshold": 40,
 		"coolstep_threshold": 500
 	},
 	"layer5": {
@@ -86,7 +86,7 @@
 		"acceleration": 200,
 		"deceleration": 200,
 		"current": 34,
-		"stallguard_threshold": 20,
+		"stallguard_threshold": 40,
 		"coolstep_threshold": 500
 	},
 	"layer8": {
@@ -95,7 +95,7 @@
 		"acceleration": 200,
 		"deceleration": 200,
 		"current": 34,
-		"stallguard_threshold": 20,
+		"stallguard_threshold": 40,
 		"coolstep_threshold": 500
 	},
 	"layer11": {
@@ -104,7 +104,7 @@
 		"acceleration": 200,
 		"deceleration": 200,
 		"current": 34,
-		"stallguard_threshold": 20,
+		"stallguard_threshold": 40,
 		"coolstep_threshold": 500
 	},
 	"layer14": {
@@ -113,7 +113,7 @@
 		"acceleration": 200,
 		"deceleration": 200,
 		"current": 34,
-		"stallguard_threshold": 20,
+		"stallguard_threshold": 40,
 		"coolstep_threshold": 500
 	},
 	"layer18": {
@@ -122,7 +122,7 @@
 		"acceleration": 200,
 		"deceleration": 200,
 		"current": 34,
-		"stallguard_threshold": 20,
+		"stallguard_threshold": 40,
 		"coolstep_threshold": 500
 	},
 	"layer22": {
@@ -131,7 +131,7 @@
 		"acceleration": 250,
 		"deceleration": 250,
 		"current": 34,
-		"stallguard_threshold": 20,
+		"stallguard_threshold": 40,
 		"coolstep_threshold": 500
 	},
 	"layer24": {
@@ -140,7 +140,7 @@
 		"acceleration": 250,
 		"deceleration": 250,
 		"current": 34,
-		"stallguard_threshold": 20,
+		"stallguard_threshold": 40,
 		"coolstep_threshold": 500
 	}
 }
