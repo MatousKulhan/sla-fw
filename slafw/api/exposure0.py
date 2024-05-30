@@ -238,6 +238,16 @@ class Exposure0:
 
     @auto_dbus
     @property
+    def current_area_fill(self) -> int:
+        """
+        Layer currently being printed
+
+        :return: Layer number
+        """
+        return self.exposure.data.current_area_fill
+
+    @auto_dbus
+    @property
     def total_layers(self) -> int:
         """
         Total number of layers in the project
@@ -667,6 +677,7 @@ class Exposure0:
             "time_remain_ms",
             "position_nm",
             "expected_finish_timestamp",
+            "current_area_fill",
         },
         "resin_count_ml": {"resin_used_ml"},
         "resin_remain_ml": {"resin_remaining_ml"},

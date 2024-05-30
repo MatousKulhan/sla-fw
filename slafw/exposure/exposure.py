@@ -299,6 +299,7 @@ class ExposureData:
     check_results: TraceableDict = field(default_factory=TraceableDict)
     warning: Optional[Warning] = None  # Current preprint warning
     fatal_error: Optional[Exception] = None
+    current_area_fill: int = 0
 
     def __setattr__(self, key: str, value: Any):
         object.__setattr__(self, key, value)
@@ -568,10 +569,10 @@ class Exposure:
             self.logger.info("Delay after exposure [s]: %f", delay_after / 1000)
             sleep(delay_after / 1000)
 
-        current_fill = white_pixels / self.hw.exposure_screen.parameters.pixels_per_percent
-        large_fill = current_fill > self.project.exposure_profile.area_fill
+        self.data.current_area_fill = white_pixels / self.hw.exposure_screen.parameters.pixels_per_percent
+        large_fill = self.data.current_area_fill > self.project.exposure_profile.area_fill
         self.logger.debug("large_fill:%s (current: %d, threshold: %d)",
-                large_fill, current_fill, self.project.exposure_profile.area_fill)
+                large_fill, self.data.current_area_fill, self.project.exposure_profile.area_fill)
 
         # Force large fill by height
         if large_fill:

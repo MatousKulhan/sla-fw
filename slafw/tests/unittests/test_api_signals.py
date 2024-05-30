@@ -186,6 +186,7 @@ class TestExposureSignals(SlafwTestCaseDBus, RefCheckTestCase):
                "progress": 50.0,
                "position_nm": 0,
                "time_remain_ms": 968,
+               "current_area_fill": 0,
                }
         args = receiver.receive.call_args.args[1]
         args.pop("expected_finish_timestamp")

@@ -60,8 +60,8 @@ class ExposureScreenParameters:
     def __post_init__(self):
         self.width_px = self.size_px[0]
         self.height_px = self.size_px[1]
-        self.pixels_per_percent = self.width_px * self.height_px // 100
         self.bytes_per_pixel = 3 if self.monochromatic else 1
+        self.pixels_per_percent = ((self.width_px * self.bytes_per_pixel) * self.height_px) // 100
         self.apparent_width_px = self.width_px * self.output_factor * self.bytes_per_pixel
         self.apparent_height_px = self.height_px * self.output_factor
         self.apparent_size_px = (self.apparent_width_px, self.apparent_height_px)
