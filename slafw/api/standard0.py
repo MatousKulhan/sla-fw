@@ -127,6 +127,7 @@ class Standard0:
         self._printer.exception_occurred.connect(self._on_exception_changed)
         self._printer.state_changed.connect(self._on_state_update)
         self._printer.action_manager.exposure_data_changed.connect(self._on_exposure_values_changed)
+        self._state_previous: Standard0State = Standard0State.READY
 
     @auto_dbus_signal
     def LastErrorOrWarn(self, value: Dict[str, Any]):
@@ -206,9 +207,16 @@ class Standard0:
                 result = Standard0State.FINISHED
             elif substate == Exposure0State.DONE:
                 result = Standard0State.READY
+            elif substate in (
+                    Exposure0State.GOING_UP,
+                    Exposure0State.GOING_DOWN,
+                    Exposure0State.PENDING_ACTION
+            ):
+                result = self._state_previous
             else:
                 result = Standard0State.BUSY
 
+        self._state_previous = result
         return result
 
     def _info_populate(self):

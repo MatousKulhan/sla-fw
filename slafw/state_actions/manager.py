@@ -47,8 +47,8 @@ class ActionManager:
         try:
             exposure.read_project(project_path)
         except Exception as e:
-            self._on_exposure_data_changed("fatal_error", e)
             exposure.cancel()
+            self._on_exposure_data_changed("fatal_error", e)
             raise
 
         self.logger.info("Created new exposure id: %s", exposure.data.instance_id)

@@ -148,9 +148,9 @@ class Printer:
         return state in self._states
 
     def enter_fatal_error(self, exception: Exception):
+        self.set_state(PrinterState.EXCEPTION)
         self.fatal_error = exception
         self.fatal_error_changed.emit(self.fatal_error)
-        self.set_state(PrinterState.EXCEPTION)
 
     def setup(self):
         try:

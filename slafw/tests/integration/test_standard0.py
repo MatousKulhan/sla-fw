@@ -77,7 +77,6 @@ class TestIntegrationStandard0(SlaFwIntegrationTestCaseBase):
         self._wait_for_state(Standard0State.BUSY, 60) # exposure.CHECKS
         self._wait_for_state(Standard0State.PRINTING, 60)
         self.standard0.cmd_pause()
-        self._wait_for_state(Standard0State.BUSY, 60)  # finishing layer exposition
         self._wait_for_state(Standard0State.FEED_ME, 30)
         self.standard0.cmd_resin_refill()
         self.standard0.cmd_continue()
@@ -85,7 +84,6 @@ class TestIntegrationStandard0(SlaFwIntegrationTestCaseBase):
         self._wait_for_state(Standard0State.PRINTING, 30)
         self.assertEqual(self.standard0.job["remaining_material"], defines.resinMaxVolume)
         self.standard0.cmd_cancel()
-        self._wait_for_state(Standard0State.BUSY, 60)  # waiting for layer to finish and homing
         self._wait_for_state(Standard0State.STOPPED, 30)
 
     def test_resin_not_refilled(self):
@@ -97,7 +95,6 @@ class TestIntegrationStandard0(SlaFwIntegrationTestCaseBase):
         self._wait_for_state(Standard0State.PRINTING, 60)
         resin_volume = self.standard0.job["remaining_material"]
         self.standard0.cmd_pause()
-        self._wait_for_state(Standard0State.BUSY, 60)  # finishing layer exposition
         self._wait_for_state(Standard0State.FEED_ME, 30)
         self.standard0.cmd_continue()
         self._wait_for_state(Standard0State.BUSY, 60)  # resin stirring

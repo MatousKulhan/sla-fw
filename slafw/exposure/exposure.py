@@ -354,8 +354,8 @@ class Exposure:
             self.project.times_changed.connect(self._on_times_changed)
         except ExposureError as exception:
             self.logger.exception("Exposure read_project exception")
-            self.data.fatal_error = exception
             self.state = ExposureState.FAILURE
+            self.data.fatal_error = exception
             self.hw.uv_led.off()
             self.hw.stop_fans()
             self.hw.motors_release()
