@@ -388,9 +388,9 @@ class Exposure:
             if self.state == ExposureState.CHECKS and self._checks_task:
                 self.logger.info("Canceling preprint checks")
                 self._checks_task.cancel()
-            else:
-                self.logger.info("Canceling exposure")
-            self.state = ExposureState.PENDING_ACTION
+            self.logger.info("Canceling exposure")
+            if self.state != ExposureState.FAILURE:
+                self.state = ExposureState.PENDING_ACTION
             self.doExitPrint()
         else:
             # Exposure thread not yet running (cancel before start)

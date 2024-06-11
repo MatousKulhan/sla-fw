@@ -286,11 +286,6 @@ class Printer:
             )
         )
         self._dbus_subscriptions.append(
-            self._system_bus.subscribe(
-                object="/cz/prusa3d/sl1/filemanager0", signal="MediaEjected", signal_fired=self._media_ejected
-            )
-        )
-        self._dbus_subscriptions.append(
             self._system_bus.get("cz.prusa3d.sl1.filemanager0").PropertiesChanged.connect(self._filemanager_properties_changed
             )
         )
@@ -466,17 +461,6 @@ class Printer:
             self.logger.exception("Error handling one click file event")
             raise
 
-    def _media_ejected(self, _, __, ___, ____, params):
-        try:
-            root_path = params[0]
-            self.logger.info("Media ejected: %s", root_path)
-            expo = self.action_manager.exposure
-            if expo and expo.project and Path(root_path) in Path(expo.project.data.path).parents:
-                expo.try_cancel()
-        except Exception:
-            self.logger.exception("Error handling media ejected event")
-            raise
-
     def _filemanager_properties_changed(self, interface: str, changed: Dict, invalidated: Dict):
         if invalidated:
             self.logger.warning("%s invalidated properties: %s", interface, invalidated)
@@ -489,7 +473,11 @@ class Printer:
                     expo.try_cancel()
             except Exception:
                 self.logger.exception("Error handling media unmounted event")
-                raise
+                try:
+                    expo = self.action_manager.exposure
+                    expo.try_cancel()
+                except Exception:
+                    self.logger.exception("Exposure couldn't be canceled")
 
     def add_oneclick_inhibitor(self, name: str):
         if name in self._oneclick_inhibitors:
