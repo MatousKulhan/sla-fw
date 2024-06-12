@@ -306,3 +306,5 @@ class HwConfig(IniConfig):
     @calibrated.setter
     def calibrated(self, value: bool) -> None:
         self.raw_calibrated = value
+
+    data_privacy = BoolValue(True, doc="Defines if help page URL should contain machines unique fingerprint.")

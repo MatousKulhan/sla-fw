@@ -305,8 +305,8 @@ class TestWizards(TestWizardsBase):
         defines.internalProjectPath = self.TEMP_DIR / "projects"
         defines.internalProjectPath.mkdir()
         (defines.internalProjectPath / "dummy_project.sl1").touch()
-        defines.remoteConfig = self.TEMP_DIR / "remote_config"
-        defines.remoteConfig.write_text("DUMMY TEXT")
+        defines.prusa_printer_settings = self.TEMP_DIR / "remote_config"
+        defines.prusa_printer_settings.write_text("DUMMY TEXT")
         defines.factory_enable = self.TEMP_DIR / "factory"
         defines.factory_enable.touch()
         defines.serial_service_enabled = self.TEMP_DIR / "serial"
@@ -590,7 +590,7 @@ class TestWizards(TestWizardsBase):
             [],
         )  # all connections deleted
 
-        self.assertEqual(False, defines.remoteConfig.exists())
+        self.assertEqual(False, defines.prusa_printer_settings.exists())
         self.assertNotEqual(self.hostname.Hostname, "")
         self.assertNotEqual(self.hostname.StaticHostname, "")
         self.assertEqual(self.hostname.StaticHostname, self.hostname.Hostname)

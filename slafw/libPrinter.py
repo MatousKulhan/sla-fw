@@ -27,7 +27,6 @@ from slafw.api.logs0 import Logs0
 from slafw.configs.hw import HwConfig
 from slafw.configs.runtime import RuntimeConfig
 from slafw.configs.stats import TomlConfigStats, TomlConfigStatsException
-from slafw.configs.toml import TomlConfig
 from slafw.errors import tests
 from slafw.errors.errors import (
     NotUVCalibrated,
@@ -418,20 +417,13 @@ class Printer:
 
     @property
     def data_privacy(self) -> bool:
-        default = True
-        if not defines.remoteConfig.is_file():
-            return default
-        return TomlConfig(defines.remoteConfig).load().get("data_privacy", default)
+        return self.hw.config.data_privacy
 
     @data_privacy.setter
     def data_privacy(self, enabled: bool) -> None:
-        remote_config = TomlConfig(defines.remoteConfig)
-        new_data = remote_config.load()
-        if enabled != new_data.get("data_privacy", True):
-            new_data["data_privacy"] = enabled
-            if not remote_config.save(data=new_data):
-                raise ConfigException("Data privacy change failed")
-            self.data_privacy_changed.emit()
+        self.hw.config.data_privacy = enabled
+        self.hw.config.write()
+        self.data_privacy_changed.emit()
 
     @property
     def help_page_url(self) -> str:

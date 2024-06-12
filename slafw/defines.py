@@ -24,7 +24,7 @@ ramdiskPath = "/run/slafw"
 mediaRootPath = "/run/media/system"
 configDir = Path("/etc/sl1fw")
 loggingConfig = configDir / "slafw-logger.json"
-remoteConfig = configDir / "remoteConfig.toml"
+prusa_printer_settings = configDir / "prusa_printer_settings.ini"
 
 wizardHistoryPath = persistentStorage / "wizard_history" / "user_data"
 wizardHistoryPathFactory = persistentStorage / "wizard_history" / "factory_data"

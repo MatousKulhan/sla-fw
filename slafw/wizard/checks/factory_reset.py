@@ -3,7 +3,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import json
-import os
 import time
 from abc import abstractmethod
 from asyncio import gather
@@ -75,27 +74,29 @@ class ResetHostname(ResetCheck):
         reset_hostname()
 
 
-class ResetHttpDigestPassword(ResetCheck):
+class ResetPrusaLink(ResetCheck):
     def __init__(self, *args, **kwargs):
-        super().__init__(WizardCheckType.RESET_HTTP_DIGEST_PASSWORD, *args, **kwargs)
+        super().__init__(WizardCheckType.RESET_PRUSA_LINK, *args, **kwargs)
 
     def reset_task_run(self, actions: UserActionBroker):
         """
-        Reset HTTP digest password (will be regenerated on next boot)
+        Reset HTTP digest password for Prusa Link Web and
+        Prusa Slicer. It will be regenerated on next boot.
         """
         Path(defines.http_digest_password_file).unlink(missing_ok=True)
 
 
-class ResetRemoteConfig(ResetCheck):
+class ResetPrusaConnect(ResetCheck):
     def __init__(self, *args, **kwargs):
-        super().__init__(WizardCheckType.RESET_REMOTE_CONFIG, *args, **kwargs)
+        super().__init__(WizardCheckType.RESET_PRUSA_CONNECT, *args, **kwargs)
 
     def reset_task_run(self, actions: UserActionBroker):
         """
-        Reset remote config (don't delete it)
+        Reset Prusa Connect registration. The file `prusa_printer_settings.ini` contains more info
+        but for time being only Prusa Connect settings are
+        being used.
         """
-        if os.path.exists(defines.remoteConfig):
-            os.remove(defines.remoteConfig)
+        Path(defines.prusa_printer_settings).unlink(missing_ok=True)
 
 
 class ResetNetwork(ResetCheck):

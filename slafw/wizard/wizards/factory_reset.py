@@ -8,8 +8,8 @@ from slafw.wizard.actions import UserActionBroker
 from slafw.wizard.checks.factory_reset import (
     DisableFactory,
     ResetHostname,
-    ResetHttpDigestPassword,
-    ResetRemoteConfig,
+    ResetPrusaLink,
+    ResetPrusaConnect,
     ResetNetwork,
     ResetTimezone,
     ResetNTP,
@@ -43,8 +43,8 @@ class ResetSettingsGroup(CheckGroup):
     ):
         checks = [
             ResetHostname(hard_errors=hard_errors),
-            ResetHttpDigestPassword(hard_errors=hard_errors),
-            ResetRemoteConfig(hard_errors=hard_errors),
+            ResetPrusaLink(hard_errors=hard_errors),
+            ResetPrusaConnect(hard_errors=hard_errors),
             ResetNetwork(hard_errors=hard_errors),
             ResetTimezone(hard_errors=hard_errors),
             ResetNTP(hard_errors=hard_errors),
