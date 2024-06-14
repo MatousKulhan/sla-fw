@@ -39,6 +39,14 @@ class Logs0:
         self._start_exporter(UsbExportLogs(self._hw))
 
     @auto_dbus
+    def usb_save_as(self, file_name: str) -> None:
+        if self._exporter and self._exporter.state not in ExportState.finished_states():
+            self._logger.warning("No starting another log export as it is already running")
+            return
+
+        self._start_exporter(UsbExportLogs(self._hw, file_name))
+
+    @auto_dbus
     def server_upload(self) -> None:
         if self._exporter and self._exporter.state not in ExportState.finished_states():
             self._logger.warning("No starting another log export as it is already running")

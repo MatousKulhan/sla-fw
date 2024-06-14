@@ -77,6 +77,8 @@ async def do_export(parent: DataExport, tmpdir_path: Path) -> Path:
         parent.logger.exception("Config export exception")
 
     log_tar_file = tmpdir_path / f"logs.{get_export_file_name(parent.hw)}.tar.xz"
+    if parent.file_name:
+        log_tar_file = tmpdir_path / f"{parent.file_name}.tar.xz"
     parent.proc = await asyncio.create_subprocess_shell(
         f"tar -cf - -C '{tmpdir_path}' '{logs_dir.name}' | xz -T0 -0 > '{log_tar_file}'",
         stderr=asyncio.subprocess.PIPE
@@ -96,7 +98,8 @@ async def do_export(parent: DataExport, tmpdir_path: Path) -> Path:
 
 
 class UsbExportLogs(UsbExport):
-    def __init__(self, hw: BaseHardware):
+    def __init__(self, hw: BaseHardware, file_name: str = None):
+        self.file_name = file_name
         super().__init__(hw, defines.last_log_token, do_export)
 
 
