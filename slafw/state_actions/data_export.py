@@ -29,7 +29,7 @@ from slafw.states.data_export import ExportState, StoreType
 
 class DataExport(ABC, Thread):
     # pylint: disable=too-many-instance-attributes
-    def __init__(self, hw: BaseHardware, last_token_path: Path, do_export):
+    def __init__(self, hw: BaseHardware, last_token_path: Path, do_export, file_name: Optional[str] = None):
         super().__init__()
         self.logger = logging.getLogger(__name__)
         self._state = ExportState.IDLE
@@ -49,6 +49,7 @@ class DataExport(ABC, Thread):
         self._uploaded_data_url: Optional[str] = None
         self.uploaded_data_url_changed = Signal()
         self.proc: Optional[Process] = None
+        self.file_name = file_name
 
     @property
     def state(self) -> ExportState:

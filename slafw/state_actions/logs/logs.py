@@ -99,8 +99,7 @@ async def do_export(parent: DataExport, tmpdir_path: Path) -> Path:
 
 class UsbExportLogs(UsbExport):
     def __init__(self, hw: BaseHardware, file_name: str = None):
-        self.file_name = file_name
-        super().__init__(hw, defines.last_log_token, do_export)
+        super().__init__(hw, defines.last_log_token, do_export, file_name)
 
 
 class ServerUploadLogs(ServerUpload):
