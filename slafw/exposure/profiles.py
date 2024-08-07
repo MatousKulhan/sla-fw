@@ -61,7 +61,7 @@ class SingleLayerProfileSL1(SingleProfile):
             factory=True,
             doc="The tilt profile for remaining moves down.")
     tilt_down_cycles = IntValue(
-            minimum=0,
+            minimum=1,
             maximum=10,
             factory=True,
             doc="How many parts should the remaining distance be made up of.")
@@ -93,7 +93,7 @@ class SingleLayerProfileSL1(SingleProfile):
             factory=True,
             doc="The tilt profile for remaining moves up.")
     tilt_up_cycles = IntValue(
-            minimum=0,
+            minimum=1,
             maximum=10,
             factory=True,
             doc="How many parts should the remaining distance be made up of.")
