@@ -276,8 +276,8 @@ class StirringCheck(ExposureCheckRunner):
         super().__init__(ExposureCheck.STIRRING, *args, **kwargs)
 
     async def run(self):
-        if not self.expo.actual_layer_profile.use_tilt:
-            raise ExposureCheckDisabled()
+        # resin needs to be stirred even when `use_tilt = False`
+        # enforce stirring with current profile
         await self.expo.hw.tilt.stir_resin_async(self.expo.actual_layer_profile)
 
 
@@ -621,9 +621,10 @@ class Exposure:
                         sleep(1)
                     self.state = ExposureState.WAITING
 
-            if self.actual_layer_profile.use_tilt:
-                self.state = ExposureState.STIRRING
-                self.hw.tilt.stir_resin(self.actual_layer_profile)
+            # resin needs to be stirred even when `use_tilt = False`
+            # enforce stirring with current profile
+            self.state = ExposureState.STIRRING
+            self.hw.tilt.stir_resin(self.actual_layer_profile)
 
             self.state = ExposureState.GOING_DOWN
             position_nm = self.hw.config.up_and_down_z_offset_nm
@@ -685,6 +686,8 @@ class Exposure:
 
             self.state = ExposureState.STUCK_RECOVERY
             self.hw.tilt.sync_ensure()
+            # resin needs to be stirred even when `use_tilt = False`
+            # enforce stirring with current profile
             self.state = ExposureState.STIRRING
             self.hw.tilt.stir_resin(self.actual_layer_profile)
 
@@ -849,9 +852,10 @@ class Exposure:
                         self._wait_cover_close()
 
                         # Stir resin before resuming print
-                        if self.actual_layer_profile.use_tilt:
-                            self.state = ExposureState.STIRRING
-                            self.hw.tilt.stir_resin(self.actual_layer_profile)
+                        # resin needs to be stirred even when `use_tilt = False`
+                        # enforce stirring with current profile
+                        self.state = ExposureState.STIRRING
+                        self.hw.tilt.stir_resin(self.actual_layer_profile)
                         was_stirring = True
 
                     # Resume print
