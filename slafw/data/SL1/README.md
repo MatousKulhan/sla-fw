@@ -34,8 +34,8 @@ names of Tower profiles
 - Is a set of tilt and tower parameters to manage layer peel movement.
 - SL1S and M1 share the same exposure profiles. SL1 has its own set of profiles.
 - The values are stored in A64 for legacy reasons. Old projects are using
-- CAUTION! `tilt_*` parameters are used for stirring
-even when `use_tilt = False`
+- CAUTION! `tilt_*` parameters are used for stirring and tilt down
+at the end of the print even when `use_tilt = False`.
 
 `expUserProfile` in `config.ini` file which defines one of the legacy exposure
 profile (fast, slow or high viscosity). The new projects have all exposure

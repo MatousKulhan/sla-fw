@@ -925,8 +925,9 @@ class Exposure:
                 seconds = (datetime.now(tz=timezone.utc) - self.data.print_start_time).total_seconds()
                 self.data.actual_layer += 1
 
-        if self.canceled:
-            self.hw.tilt.layer_down_wait(self.actual_layer_profile)
+        # tilt down every time at the end of the print
+        # for easier tall model removal
+        self.hw.tilt.layer_down_wait(self.actual_layer_profile)
 
         self._final_go_up()
 
