@@ -612,6 +612,18 @@ class Exposure0:
 
     @auto_dbus
     @property
+    def max_z_hop_nm(self) -> int:
+        """
+        Maximal allowed z hop in nanometers
+        Z hop has to be limited mainly for tall projects to prevent platform
+        hitting the endstop during print.
+
+        :return: Maximal allowed z hop in nanometers
+        """
+        return self.exposure.project.max_z_hop_nm
+
+    @auto_dbus
+    @property
     def area_fill(self) -> int:
         """
         Percentage of area of current layer

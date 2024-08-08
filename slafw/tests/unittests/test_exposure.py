@@ -264,6 +264,11 @@ class TestExposure(SlafwTestCaseDBus, RefCheckTestCase):
     def test_exposure_profile(self):
         exposure = self._start_exposure(self.hw, TestExposure.PROJECT_LAYER_CHANGE)
         exposure.project.exposure_profile.area_fill = 100 # all layers will be below area fill (fast profile)
+
+        # tower_height_nm = 150_000_000
+        # project.total_height = 1_600_000 (layer_change.sl1)
+        self.assertEqual(exposure.project.max_z_hop_nm, 148400000)
+
         self._wait_exposure(exposure)
         self.assertEqual(exposure.state, ExposureState.FINISHED)
         # 10 self._config.fadeLayers + 3 defines.first_extra_slow_layers

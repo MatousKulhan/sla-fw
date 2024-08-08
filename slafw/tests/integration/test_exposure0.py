@@ -47,6 +47,10 @@ class TestIntegrationExposure0(SlaFwIntegrationTestCaseBase):
         self.assertAlmostEqual(87.792032, self.exposure0.total_resin_required_ml, delta=0.1)
         self.assertAlmostEqual(50, self.exposure0.total_resin_required_percent, 1)
 
+        # tower_height_nm = 150_000_000
+        # project.total_height = 1_600_000 (numbers.<printer model extension>)
+        self.assertEqual(149900000, self.exposure0.max_z_hop_nm)
+
     def test_print(self):
         self.exposure0.confirm_start()
         self._wait_for_state(Exposure0State.POUR_IN_RESIN, 60)

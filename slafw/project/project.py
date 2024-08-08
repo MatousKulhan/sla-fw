@@ -26,6 +26,7 @@ from PIL import Image
 from PySignal import Signal
 
 from slafw import defines
+from slafw.configs.unit import Nm
 from slafw.errors.errors import ProjectErrorNotFound, ProjectErrorCantRead, ProjectErrorNotEnoughLayers, \
                                 ProjectErrorCorrupted, ProjectErrorAnalysisFailed, ProjectErrorCalibrationInvalid, \
                                 ProjectErrorWrongPrinterModel
@@ -117,6 +118,7 @@ class Project:
         self.total_height_nm = 0
         self.layer_height_nm = 0
         self.layer_height_first_nm = 0
+        self.max_z_hop_nm = 0
         self.calibrate_text_size_px = 0
         self.calibrate_pad_spacing_px = 0
         self.calibrate_penetration_px = 0
@@ -267,6 +269,10 @@ class Project:
             self.layers.append(layer)
             self.total_height_nm += height
         total_layers = len(self.layers)
+        self.max_z_hop_nm = int(self._hw.config.tower_height_nm - Nm(self.total_height_nm))
+        if self.max_z_hop_nm < 0:
+            self.logger.warning("Max z hop is negative: %f nm", self.max_z_hop_nm)
+            self.max_z_hop_nm = 0
         self.logger.info("found %d layer(s)", total_layers)
         # TODO: only project with no layers will raise an exception
         if not total_layers:
