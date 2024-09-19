@@ -26,6 +26,7 @@ from pydbus.generic import signal
 
 from slafw import defines
 from slafw.functions.system import get_hostname
+from slafw.functions.system import shut_down
 from slafw.states.printer import Printer0State
 from slafw.states.exposure import ExposureState
 from slafw.api.exposure0 import Exposure0, Exposure0State
@@ -578,6 +579,14 @@ class Standard0:
         Pauses current job to manual resin refill
         """
         self._current_expo.setResinVolume(defines.resinMaxVolume)
+
+    @auto_dbus
+    @last_error
+    def reset_printer(self) -> None:
+        """
+        Resets the printer
+        """
+        shut_down(self._printer.hw, reboot=True)
 
     ## NETWORK ##
 
