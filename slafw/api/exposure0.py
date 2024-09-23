@@ -704,6 +704,7 @@ class Exposure0:
         "check_results": {"checks_state"},
         "warning": {"exposure_warning"},
         "fatal_error": {"failure_reason"},
+        "current_area_fill": {"current_area_fill"},
         # project
         "path": {"project_file"},
         "exposure_time_ms": {"exposure_time_ms"},

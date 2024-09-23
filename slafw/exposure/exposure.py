@@ -540,6 +540,11 @@ class Exposure:
         white_pixels = self.exposure_image.sync_preloader()
         self.exposure_image.screenshot_rename()
 
+        self.data.current_area_fill = int(white_pixels / self.hw.exposure_screen.parameters.pixels_per_percent)
+        large_fill = self.data.current_area_fill >= self.project.exposure_profile.area_fill
+        self.logger.debug("large_fill:%s (current: %d, threshold: %d)",
+                large_fill, self.data.current_area_fill, self.project.exposure_profile.area_fill)
+
         delay_before = int(self.actual_layer_profile.delay_before_exposure_ms)
         if delay_before:
             self.logger.info("Delay before exposure [s]: %f", delay_before / 1000)
@@ -568,11 +573,6 @@ class Exposure:
         if delay_after:
             self.logger.info("Delay after exposure [s]: %f", delay_after / 1000)
             sleep(delay_after / 1000)
-
-        self.data.current_area_fill = white_pixels / self.hw.exposure_screen.parameters.pixels_per_percent
-        large_fill = self.data.current_area_fill > self.project.exposure_profile.area_fill
-        self.logger.debug("large_fill:%s (current: %d, threshold: %d)",
-                large_fill, self.data.current_area_fill, self.project.exposure_profile.area_fill)
 
         # Force large fill by height
         if large_fill:
