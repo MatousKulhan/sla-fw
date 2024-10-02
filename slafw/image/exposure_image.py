@@ -115,6 +115,10 @@ class ExposureImage:
         # Remove live preview from last run
         if os.path.exists(defines.livePreviewImage):
             os.remove(defines.livePreviewImage)
+        # Clear the queues from previous job. It caused to desync showing correct screenshots in /run/slafw/live.png.
+        for q in (self._start_preload, self._preload_result):
+            while not q.empty():
+                q.get()
         self._project = project
         self._calibration = None
         project_flags = ProjectFlags.NONE
