@@ -374,8 +374,9 @@ class ResinTooLow(ResinMeasureFailed):
 
 
 @with_code(Sl1Codes.RESIN_TOO_HIGH)
+@dataclass(frozen=True)
 class ResinTooHigh(ResinMeasureFailed):
-    pass
+    volume_ml: float
 
 
 @with_code(Sl1Codes.RESIN_SENSOR_FAILED)
