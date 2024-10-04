@@ -192,7 +192,6 @@ class FansCheck(ExposureCheckRunner):
         if not defines.fan_check_override:
             for fan, fan_id in fans:
                 if fan.error:
-                    self.expo.data.check_results[ExposureCheck.FAN] = ExposureCheckResult.FAILURE
                     raise FanFailed(fan_id)
 
         self.expo.hw.uv_led_fan.auto_control = True

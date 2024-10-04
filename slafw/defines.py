@@ -95,7 +95,7 @@ tiltHoldCurrent = 35
 tiltCalibCurrent = 40
 tiltCalibrationStart = 4352 # bottom position where tilt calibration starts [ustep]
 
-fanStartStopTime = 10       # in secs
+fanStartStopTime = 8       # in secs
 fanWizardStabilizeTime = 30
 
 fanMaxRPM = {0: 2700, 1: 3300, 2: 5000}
