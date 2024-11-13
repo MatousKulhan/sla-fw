@@ -91,62 +91,72 @@ class TowerAlignTest(DangerousCheck):
         hw = self._package.hw
         await self.wait_cover_closed()
         self._logger.info("Starting platform calibration")
-        hw.tilt.actual_profile = hw.tilt.profiles.layer1500 # set higher current
-        hw.tower.position = Nm(0)
-        hw.tower.actual_profile = hw.tower.profiles.homingFast
+        # the old value of tower_height_nm should have no impact on the calibration procedure, so we temporarily reset
+        # it to the default. We must revert the change at the end.
+        tower_height_nm_old = hw.config.tower_height_nm
+        try:
+            # We must also reset the current frame of reference. Right now the tower is in the home position.
+            hw.tower.position = hw.config.tower_height_nm = Nm(hw.config.default_tower_height_mm * 1_000_000)
 
-        self._logger.info("Moving platform to above position")
-        hw.tower.move(hw.tower.above_surface_nm)
-        await hw.tower.wait_to_stop_async()
+            hw.tilt.actual_profile = hw.tilt.profiles.layer1500  # set higher current
+            hw.tower.actual_profile = hw.tower.profiles.homingFast
 
-        self._logger.info("tower position above: %d nm", hw.tower.position)
-        if hw.tower.position != hw.tower.above_surface_nm:
-            self._logger.error(
-                "Platform calibration [above] failed %s != %s Nm",
-                hw.tower.position,
-                hw.tower.above_surface_nm,
-            )
-            hw.beepAlarm(3)
-            await hw.tower.sync_ensure_async()
-            raise TowerBelowSurface(hw.tower.position)
+            self._logger.info("Moving platform to above position")
+            hw.tower.move(hw.tower.above_surface_nm)
+            await hw.tower.wait_to_stop_async()
 
-        self._logger.info("Moving platform to min position")
-        hw.tower.actual_profile = hw.tower.profiles.homingSlow
-        hw.tower.move(hw.tower.min_nm)
-        await hw.tower.wait_to_stop_async()
-        self._logger.info("tower position min: %d nm", hw.tower.position)
-        if hw.tower.position <= hw.tower.min_nm:
-            self._logger.error(
-                "Platform calibration [min] failed %s != %s",
-                hw.tower.position,
-                hw.tower.min_nm,
-            )
-            hw.beepAlarm(3)
-            await hw.tower.sync_ensure_async()
-            raise TowerBelowSurface(hw.tower.position)
+            self._logger.info("tower position above: %d nm", hw.tower.position)
+            if hw.tower.position != hw.tower.above_surface_nm:
+                self._logger.error(
+                    "Platform calibration [above] failed %s != %s Nm",
+                    hw.tower.position,
+                    hw.tower.above_surface_nm,
+                )
+                hw.beepAlarm(3)
+                await hw.tower.sync_ensure_async()
+                raise TowerBelowSurface(hw.tower.position)
 
-        self._logger.debug("Moving tower to calib position x3")
-        await hw.tower.move_ensure_async(
-            hw.tower.position + hw.tower.calib_pos_nm * 3)
+            self._logger.info("Moving platform to min position")
+            hw.tower.actual_profile = hw.tower.profiles.homingSlow
+            hw.tower.move(hw.tower.min_nm)
+            await hw.tower.wait_to_stop_async()
+            self._logger.info("tower position min: %d nm", hw.tower.position)
+            if hw.tower.position <= hw.tower.min_nm:
+                self._logger.error(
+                    "Platform calibration [min] failed %s != %s",
+                    hw.tower.position,
+                    hw.tower.min_nm,
+                )
+                hw.beepAlarm(3)
+                await hw.tower.sync_ensure_async()
+                raise TowerBelowSurface(hw.tower.position)
 
-        self._logger.debug("Moving tower to min")
-        # do not ensure position here. We expect tower to stop on stallguard
-        hw.tower.move(hw.tower.position + hw.tower.min_nm)
-        await hw.tower.wait_to_stop_async()
+            self._logger.debug("Moving tower to calib position x3")
+            await hw.tower.move_ensure_async(
+                hw.tower.position + hw.tower.calib_pos_nm * 3)
 
-        self._logger.debug("Moving tower to calib position")
-        # use less sensitive profile to prevent false stalguard detection
-        hw.tower.actual_profile = hw.tower.profiles.homingFast
-        # raise exception if the movement fails
-        await hw.tower.move_ensure_async(
-            hw.tower.position + hw.tower.calib_pos_nm, retries=0)
+            self._logger.debug("Moving tower to min")
+            # do not ensure position here. We expect tower to stop on stallguard
+            hw.tower.move(hw.tower.position + hw.tower.min_nm)
+            await hw.tower.wait_to_stop_async()
 
-        tower_position_nm = hw.tower.position
-        self._logger.info("tower position: %d nm", tower_position_nm)
-        self._package.config_writers.hw_config.tower_height_nm = -tower_position_nm
+            self._logger.debug("Moving tower to calib position")
+            # use less sensitive profile to prevent false stalguard detection
+            hw.tower.actual_profile = hw.tower.profiles.homingFast
+            # raise exception if the movement fails
+            await hw.tower.move_ensure_async(
+                hw.tower.position + hw.tower.calib_pos_nm, retries=0)
 
-        hw.tower.actual_profile = hw.tower.profiles.homingFast
-        # TODO: Allow to repeat align step on exception
+            tower_position_nm = hw.tower.position
+            self._logger.info("tower position: %d nm", tower_position_nm)
+            self._package.config_writers.hw_config.tower_height_nm = hw.config.tower_height_nm - tower_position_nm
+
+            hw.tower.actual_profile = hw.tower.profiles.homingFast
+            # TODO: Allow to repeat align step on exception
+        finally:
+            # Reset the tower height to the old value, just in case the user cancels the calibration. If the wizard
+            # finishes successfully, config_writer sets the value to the newly calibrated one.
+            hw.config.tower_height_nm = tower_height_nm_old
 
     def get_result_data(self) -> Dict[str, Any]:
         return {

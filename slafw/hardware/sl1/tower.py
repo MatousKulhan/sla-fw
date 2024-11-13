@@ -57,8 +57,7 @@ class TowerSL1(Tower, AxisSL1):
             raise TowerPositionFailed(
                 "Failed to set tower position since its moving")
         self._mcc.do("!twpo", int(self._config.nm_to_tower_microsteps(position)))
-        self._target_position = position
-        self._logger.debug("Position set to: %d nm", self._target_position)
+        self._logger.debug("Position set to: %d nm", position)
 
     @property
     def moving(self):

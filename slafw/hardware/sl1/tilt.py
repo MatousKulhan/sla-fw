@@ -62,8 +62,7 @@ class TiltSL1(Tilt, AxisSL1):
         if self.moving:
             raise TiltPositionFailed("Failed to set tilt position since its moving")
         self._mcc.do("!tipo", int(position))
-        self._target_position = position
-        self._logger.debug("Position set to: %d ustep", self._target_position)
+        self._logger.debug("Position set to: %d ustep", position)
 
     @property
     def moving(self):

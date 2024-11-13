@@ -166,7 +166,7 @@ class Tower(Axis):
 
     @property
     def above_surface_nm(self) -> Nm:
-        return -Nm((self._config.default_tower_height_mm - 5) * 1_000_000)
+        return Nm(5_000_000)
 
     @property
     def max_nm(self) -> Nm:
