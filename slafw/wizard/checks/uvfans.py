@@ -8,7 +8,7 @@ from typing import Dict, Any, Optional, List
 
 from slafw import defines
 from slafw.api.devices import HardwareDeviceId
-from slafw.errors.errors import FanRPMOutOfTestRange, UVLEDHeatsinkFailed
+from slafw.errors.errors import FanRPMOutOfTestRange, UVLEDHeatsinkFailed, FanFailed
 from slafw.wizard.data_package import WizardDataPackage
 from slafw.wizard.actions import UserActionBroker
 from slafw.wizard.checks.base import WizardCheckType, DangerousCheck
@@ -39,6 +39,13 @@ class UVFansTest(DangerousCheck):
         hw = self._package.hw
         await self.wait_cover_closed()
 
+        # This is not nice, better would be to add device_id attribute directly to the fans.
+        fan_ids = {
+            hw.uv_led_fan: HardwareDeviceId.UV_LED_FAN.value,
+            hw.blower_fan: HardwareDeviceId.BLOWER_FAN.value,
+            hw.rear_fan: HardwareDeviceId.REAR_FAN.value,
+        }
+
         fan_diff = 200
         hw.start_fans()
         hw.uv_led_fan.auto_control = False
@@ -64,10 +71,13 @@ class UVFansTest(DangerousCheck):
                 uv_temp = hw.uv_led_temp.value
                 if uv_temp > defines.maxUVTemp:
                     raise UVLEDHeatsinkFailed(uv_temp)
-                if any([fan.error for fan in hw.fans.values()]):
-                    self._logger.error("Skipping UV Fan check due to fan failure")
-                    break
-
+                for fan in hw.fans.values():
+                    if fan.error:
+                        self._logger.error("Skipping UV Fan check due to fan failure")
+                        # If fan.error is set, it had already thrown FanFailed through one of
+                        # Printer._on_*_fan_error(). But we still need to throw some exception here to propagate it
+                        # upwards and fail the wizard.
+                        raise FanFailed(fan_ids[fan])
                 await sleep(1)
         finally:
             hw.uv_led.off()
@@ -78,24 +88,14 @@ class UVFansTest(DangerousCheck):
         avg_rpms = []
 
         for i, fan in hw.fans.items():  # iterate over fans
-            rpms = rpm[i] if len(rpm[i]) else [0]
+            rpms = rpm[i] or [fan.target_rpm]
             avg_rpm = sum(rpms) / len(rpms)
             lower_bound_rpm = fan.target_rpm - fan_diff
             upper_bound_rpm = fan.target_rpm + fan_diff
-            if not lower_bound_rpm <= avg_rpm <= upper_bound_rpm or fan.error:
+            if not lower_bound_rpm <= avg_rpm <= upper_bound_rpm:
                 self._logger.error("Fan %s: raw RPM: %s, error: %s, samples: %s", fan.name, rpm, fan.error, len(rpms))
-
-                if fan == hw.uv_led_fan:
-                    hw_id = HardwareDeviceId.UV_LED_FAN
-                elif fan == hw.blower_fan:
-                    hw_id = HardwareDeviceId.BLOWER_FAN
-                elif fan == hw.rear_fan:
-                    hw_id = HardwareDeviceId.REAR_FAN
-                else:
-                    raise ValueError("Unknown failing fan")
-
                 raise FanRPMOutOfTestRange(
-                    hw_id.value,
+                    fan_ids[fan],
                     min(rpms),
                     max(rpms),
                     round(avg_rpm),
