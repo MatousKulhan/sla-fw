@@ -92,7 +92,7 @@ class SystemToolsMenu(SafeAdminMenu):
 
     @property
     def ssh(self) -> bool:
-        return defines.ssh_service_enabled.exists()
+        return self.factory_mode or defines.ssh_service_enabled.exists()
 
     @ssh.setter
     def ssh(self, value: bool):
@@ -102,7 +102,7 @@ class SystemToolsMenu(SafeAdminMenu):
 
     @property
     def serial(self) -> bool:
-        return defines.serial_service_enabled.exists()
+        return self.factory_mode or defines.serial_service_enabled.exists()
 
     @serial.setter
     def serial(self, value: bool):
