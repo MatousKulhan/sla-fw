@@ -16,7 +16,7 @@ EXPOSURE_PROFILES_DEFAULT_NAME = "_default_exposure_profile.json"
 class SingleLayerProfileSL1(SingleProfile):
     delay_before_exposure_ms = IntValue(
             minimum=0,
-            maximum=30_000,
+            maximum=300_000,
             unit=Ms,
             factory=True,
             doc="Delay between tear off and exposure.")
