@@ -2,16 +2,19 @@
 # Copyright (C) 2020 Prusa Research a.s. - www.prusa3d.com
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-from typing import List
+from string import digits, ascii_uppercase
+
+DIGITS = digits + ascii_uppercase[:22]
 
 
 def toBase32hex(number: int) -> str:
-    """Encode a integer in Base32hex without padding"""
-    encode = "0123456789ABCDEFGHIJKLMNOPQRSTUV"
-    buff: List[str] = []
-    while number > 32:
-        buff.insert(0, encode[number % 32])
+    res = ""
+    if number == 0:
+        return "0"
+
+    while number > 0:
+        reminder = number % 32
+        res = DIGITS[reminder] + res
         number = number // 32
 
-    buff.insert(0, encode[number])
-    return "".join(buff)
+    return res
