@@ -528,7 +528,7 @@ class Standard0:
     @auto_dbus
     @last_error
     @state_checked([Exposure0State.PRINTING, Exposure0State.CONFIRM, Exposure0State.CHECKS, Exposure0State.CONFIRM,
-                    Exposure0State.COVER_OPEN, Exposure0State.POUR_IN_RESIN])
+                    Exposure0State.COVER_OPEN, Exposure0State.POUR_IN_RESIN, Exposure0State.FAILURE])
     def cmd_cancel(self) -> None:
         """
         Cancel print
@@ -536,6 +536,28 @@ class Standard0:
         :return: None
         """
         self._current_expo.cancel()
+
+    @auto_dbus
+    @last_error
+    @state_checked(Exposure0State.CHECK_WARNING)
+    def cmd_reject_print_warning(self) -> None:
+        """
+        Reject print warning
+
+        :return: None
+        """
+        self._current_expo.reject_print_warning()
+
+    @auto_dbus
+    @last_error
+    @state_checked(Exposure0State.CHECK_WARNING)
+    def cmd_confirm_print_warning(self) -> None:
+        """
+        Confirm print warning
+
+        :return: None
+        """
+        self._current_expo.confirm_print_warning()
 
     @auto_dbus
     @last_error
