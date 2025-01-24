@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import asyncio
+import time
 from abc import ABC
 from typing import Optional, Dict, Any
 
@@ -135,6 +136,7 @@ class TiltAlignTest(Check):
         self._package = package
         self.tilt_aligned_event: Optional[asyncio.Event] = None
         self._loop: Optional[asyncio.AbstractEventLoop] = None
+        self._long_press_handle: Optional[asyncio.TimerHandle] = None
 
     async def async_task_run(self, actions: UserActionBroker):
         self.tilt_aligned_event = asyncio.Event()
@@ -156,8 +158,32 @@ class TiltAlignTest(Check):
         self._loop.call_soon_threadsafe(self.tilt_aligned_event.set)
 
     def tilt_move(self, direction: int):
+        # Move by a one full step in a given direction. If the button is held
+        # for a while, initiate a movement in that direction until the button
+        # is released or the button in the other direction is pressed.
+
         self._logger.debug("Tilt move direction: %s", direction)
+
+        # Cancel any scheduled movement
+        if self._long_press_handle is not None:
+            self._long_press_handle.cancel()
+            self._long_press_handle = None
+            # to prevent a race condition when _long_press_handle.cancel() is
+            # called exactly between the moment the callback starts running and
+            # the move begins
+            time.sleep(0.05)
+        # Initiate/stop the movement
         self._package.hw.tilt.move_api(direction, fullstep=True)
+
+        if direction:
+            # immediately stopping the movement does exactly 1 full step
+            self._package.hw.tilt.move_api(0, fullstep=True)
+            # Schedule a movement to start after a while. Since call_later is
+            # not thread-safe, we have to call it inside call_soon_threadsafe.
+            self._loop.call_soon_threadsafe(self.schedule_move, direction)
+
+    def schedule_move(self, direction: int):
+        self._long_press_handle = self._loop.call_later(0.4, self._package.hw.tilt.move_api, direction, True)
 
     def get_result_data(self) -> Dict[str, Any]:
         return {"tiltHeight": int(self._package.config_writers.hw_config.tiltHeight)}

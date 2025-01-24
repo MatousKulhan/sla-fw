@@ -156,6 +156,9 @@ class DoNotRunTestDirectlyFromBaseClass:
                 self.axis.move_api(0, fullstep=True)
                 self.assertEqual(pos + self.fullstep_offset[i],
                                  self.axis.position)
+                self.axis.move_api(0, fullstep=True)
+                self.assertEqual(pos + self.fullstep_offset[i],
+                                 self.axis.position)
 
         def stop(self) -> None:
             self.axis.position = self.axis.home_position

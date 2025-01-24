@@ -225,6 +225,7 @@ class Axis(ABC):
                 self.go_to_fullstep(go_up=True)
             elif self._last_position > self.position:
                 self.go_to_fullstep(go_up=False)
+            self._last_position = self.position
         self.movement_ended.emit()
         return True
 
