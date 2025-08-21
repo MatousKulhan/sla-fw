@@ -6,7 +6,8 @@ from slafw.admin.control import AdminControl
 from slafw.admin.items import AdminAction, AdminLabel, AdminBoolValue
 from slafw.admin.menu import AdminMenu
 from slafw.admin.safe_menu import SafeAdminMenu
-from slafw.libPrinter import Printer
+from slafw.admin.schema import AdminSchema, schema_all, schema_only_models
+from slafw.libPrinter import Printer, PrinterModel
 from slafw.states.wizard import WizardId
 from slafw.wizard.wizard import SingleCheckWizard
 from slafw.wizard.data_package import fill_wizard_data_package
@@ -27,28 +28,65 @@ class WizardsTestMenu(AdminMenu):
         super().__init__(control)
         self._printer = printer
 
-        self.add_back()
-        self.add_items(
-            (
-                AdminAction("Display test", self.api_display_test, "display_test_color"),
-                AdminAction("Unpacking (C)", self.api_unpacking_c, "cover_color"),
-                AdminAction("Unpacking (K)", self.api_unpacking_k, "cover_color"),
-                AdminAction("Self test", self.api_self_test, "wizard_color"),
-                AdminAction("Calibration", self.api_calibration, "calibration_color"),
-                AdminAction("Factory reset", self.api_factory_reset, "factory_color"),
-                AdminAction("Packing (Factory factory reset)", self.api_packing, "factory_color"),
-                AdminAction(
+        class WizardsTestSchema(AdminSchema):
+            @schema_all
+            def item_display_test(_):
+                return AdminAction("Display test", self.api_display_test, "display_test_color")
+
+            @schema_only_models(PrinterModel.SL1S)
+            def item_unpacking_c(_):
+                return AdminAction("Unpacking (C)", self.api_unpacking_c, "cover_color")
+
+            @schema_only_models(PrinterModel.SL1S)
+            def item_unpacking_k(_):
+                return AdminAction("Unpacking (K)", self.api_unpacking_k, "cover_color")
+
+            @schema_only_models(PrinterModel.SL1S)
+            def item_self_test(_):
+                return AdminAction("Self test", self.api_self_test, "wizard_color")
+
+            @schema_only_models(PrinterModel.SL1S)
+            def item_calibration(_):
+                return AdminAction("Calibration", self.api_calibration, "calibration_color")
+
+            @schema_only_models(PrinterModel.SL1S)
+            def item_factory_reset(_):
+                return AdminAction("Factory reset", self.api_factory_reset, "factory_color")
+
+            @schema_only_models(PrinterModel.SL1S)
+            def item_packing(_):
+                return AdminAction("Packing (Factory factory reset)", self.api_packing, "factory_color")
+
+            @schema_only_models(PrinterModel.SL1S)
+            def item_api_uv_calibration(_):
+                return AdminAction(
                     "API UV Calibration wizard",
                     lambda: self._control.enter(TestUVCalibrationWizardMenu(self._control, self._printer)),
                     "uv_calibration"
-                ),
-                AdminAction("SL1S upgrade", self.sl1s_upgrade, "cover_color"),
-                AdminAction("SL1 downgrade", self.sl1_downgrade, "cover_color"),
-                AdminAction("Self-test - UV & fans test only", self.api_selftest_uvfans, "led_set_replacement"),
-                AdminAction("Tank Surface Cleaner", self.tank_surface_cleaner, "clean-tank-icon"),
-                AdminAction("New expo panel", self.new_expo_panel, "display_replacement")
-            )
-        )
+                )
+
+            @schema_only_models(PrinterModel.SL1S)
+            def item_sl1s_upgrade(_):
+                return AdminAction("SL1S upgrade", self.sl1s_upgrade, "cover_color")
+
+            @schema_only_models(PrinterModel.SL1S)
+            def item_sl1_downgrade(_):
+                return AdminAction("SL1 downgrade", self.sl1_downgrade, "cover_color")
+
+            @schema_only_models(PrinterModel.SL1S)
+            def item_self_test_uv_fans_only(_):
+                return AdminAction("Self-test - UV & fans test only", self.api_selftest_uvfans, "led_set_replacement")
+
+            @schema_only_models(PrinterModel.SL1S)
+            def item_tank_surface_cleaner(_):
+                return AdminAction("Tank Surface Cleaner", self.tank_surface_cleaner, "clean-tank-icon")
+
+            @schema_only_models(PrinterModel.SL1S)
+            def item_new_expo_panel(_):
+                return AdminAction("New expo panel", self.new_expo_panel, "display_replacement")
+
+        self.add_back()
+        self.add_schema_items(WizardsTestSchema(printer))
 
     def api_display_test(self):
         self._printer.action_manager.start_wizard(DisplayTestWizard(fill_wizard_data_package(self._printer)))

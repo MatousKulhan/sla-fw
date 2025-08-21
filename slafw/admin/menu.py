@@ -19,6 +19,7 @@ from slafw.admin.items import (
     AdminAction,
     AdminLabel,
 )
+from slafw.admin.schema import AdminSchema
 
 
 class AdminMenu(AdminMenuBase):
@@ -50,6 +51,9 @@ class AdminMenu(AdminMenuBase):
         for item in items:
             self.add_item(item, emit_changed=False)
         self.items_changed.emit()
+
+    def add_schema_items(self, schema: AdminSchema):
+        self.add_items(schema.items)
 
     def add_label(self, initial_text: Optional[str]=None, icon=""):
         label = AdminLabel(initial_text, icon)
